@@ -9,7 +9,7 @@ jobs:
       - name: Check if self-hosted runner is online
         id: check
         env:
-          GH_TOKEN: ${{ secrets.RUNNER_CHECK_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
         run: |
           # Replace 'orgs/YOUR_ORG' with 'repos/${{ github.repository }}' for repo-level runners
           # Replace 'my-runner-label' with your target label
