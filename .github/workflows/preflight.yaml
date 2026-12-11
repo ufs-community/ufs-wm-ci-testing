@@ -1,31 +1,21 @@
 on:
-  workflow_dispatch:
-  
+  workflow_dispatch: 
 jobs:
   check-runner:
     runs-on: ubuntu-latest
     outputs:
       is_online: ${{ steps.check.outputs.is_online }}
-      runner_labels: ${{ steps.check.outputs.runner_labels }}
     steps:
-      - name: Check if self-hosted runner with all labels is online
+      - name: Check if self-hosted runner is online
         id: check
         env:
           GH_TOKEN: ${{ secrets.RUNNER_CHECK_TOKEN }}
-          # Define all required labels once as a JSON array
-          REQUIRED_LABELS: '["self-hosted", "linux", "gpu"]'
         run: |
           # Replace 'orgs/YOUR_ORG' with 'repos/${{ github.repository }}' for repo-level runners
-          ONLINE_RUNNERS=$(gh api /orgs/YOUR_ORG/actions/runners \
-            --argjson req "$REQUIRED_LABELS" \
-            --jq '[.runners[] | select(
-              .status == "online" and 
-              (($req - (.labels | map(.name))) | length == 0)
-            )] | length')
+          # Replace 'my-runner-label' with your target label
+          ONLINE_RUNNERS=$(gh api /orgs/repos/${{ github.repository }}/actions/runners \
+            --jq '[.runners[] | select(.status == "online" and (.labels | map(.name) | contains(["orion"])))] | length')
           
-          # Output the JSON array string for the downstream job
-          echo "runner_labels=$REQUIRED_LABELS" >> $GITHUB_OUTPUT
-
           if [ "$ONLINE_RUNNERS" -gt 0 ]; then
             echo "is_online=true" >> $GITHUB_OUTPUT
           else
@@ -35,8 +25,8 @@ jobs:
   build-on-self-hosted:
     needs: check-runner
     if: needs.check-runner.outputs.is_online == 'true'
-    # Parse the JSON string back into a YAML array
-    runs-on: ${{ fromJSON(needs.check-runner.outputs.runner_labels) }}
+    runs-on: [self-hosted, orion]
     steps:
       - uses: actions/checkout@v4
-      - run: echo "Running on self-hosted runner with labels"
+      - run: echo "Running on self-hosted runner!"
+  
