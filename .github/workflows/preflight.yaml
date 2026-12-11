@@ -6,6 +6,8 @@ jobs:
     outputs:
       is_online: ${{ steps.check.outputs.is_online }}
     steps:
+      - name: Install GitHub CLI
+        uses: actions4gh/setup-gh@v1
       - name: Check if self-hosted runner is online
         id: check
         env:
