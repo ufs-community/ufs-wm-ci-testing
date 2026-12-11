@@ -1,3 +1,6 @@
+on:
+  workflow_dispatch:
+  
 jobs:
   check-runner:
     runs-on: ubuntu-latest
@@ -10,9 +13,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.RUNNER_CHECK_TOKEN }}
           # Define all required labels once as a JSON array
-          REQUIRED_LABELS: '["self-hosted", "gaeac6", "gaeac7", "orion", "hercules", "ursa"]'
+          REQUIRED_LABELS: '["self-hosted", "linux", "gpu"]'
         run: |
-          # Replace 'orgs/YOUR_ORG' with 'ufs-community/${{ github.repository }}' for repo-level runners
+          # Replace 'orgs/YOUR_ORG' with 'repos/${{ github.repository }}' for repo-level runners
           ONLINE_RUNNERS=$(gh api /orgs/YOUR_ORG/actions/runners \
             --argjson req "$REQUIRED_LABELS" \
             --jq '[.runners[] | select(
@@ -36,4 +39,4 @@ jobs:
     runs-on: ${{ fromJSON(needs.check-runner.outputs.runner_labels) }}
     steps:
       - uses: actions/checkout@v4
-      - run: echo "Running on self-hosted runner with labels: ${{ needs.check-runner.outputs.runner_labels }}"
+      - run: echo "Running on self-hosted runner with labels"
