@@ -2,7 +2,7 @@ name: Trigger Jenkins via cURL
 
 on:
   workflow_run:
-    workflows: ["UFS Weather Model PR Test"] 
+    workflows: ["UFS Weather Model Nightly Build/Test Github Actions"] 
     types:
       - completed
 
