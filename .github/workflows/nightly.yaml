@@ -47,7 +47,22 @@ jobs:
           export WM_REGRESSION_TESTS=true
           export WM_OPERATIONAL_TESTS=control_c48
           CREATE_BASELINE=false .cicd/scripts/wm_test.sh 
-          
+
+     
+      - name: Configure AWS Credentials
+        if: always()
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::211527314271:role/github-actions-s3 
+          aws-region: us-east-1
+
+      - name: Upload Files to S3 via AWS CLI
+        if: always()
+        run: |
+          export RUN_ATTEMPT=$(cat downloaded-files/pr_run_attempt.txt)
+          export GITHUB_REPO_NAME=${{ github.event.repository.name }}     
+          aws s3 cp ${GITHUB_WORKSPACE}/ s3://noaa-epic-prod-jenkins-artifacts/jobs/$GITHUB_REPO_NAME/nightly_draft/$RUN_ATTEMPT --recursive --exclude "*" --include "*.tgz" --include "*.txt"  --include "*.json"  --include "*.csv"
+         
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
