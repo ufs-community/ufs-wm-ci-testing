@@ -14,6 +14,6 @@ jobs:
             --user "${{ secrets.JENKINS_USER }}:${{ secrets.JENKINS_TOKEN }}" \
             --data "NODE_CHOICE=all" \
             --data "COMPILER_CHOICE=intel" \
-            --data "CI_JOB_NAME=ufs-weather-model/nightly" \
+            --data "CI_JOB_NAME=ufs-weather-model/nightly_draft" \
             --data "CI_BUILD_NUMBER=develop/67" \
             --fail
