@@ -1,6 +1,11 @@
 name: Trigger Jenkins via cURL
 
 on:
+  workflow_run:
+    workflows: ["UFS Weather Model PR Test"] 
+    types:
+      - completed
+
   workflow_dispatch:
 
 jobs:
