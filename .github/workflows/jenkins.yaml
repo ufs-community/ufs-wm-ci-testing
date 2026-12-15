@@ -1,0 +1,16 @@
+name: Trigger Jenkins via cURL
+
+on:
+  workflow_dispatch:
+
+jobs:
+  trigger-jenkins:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call Jenkins API
+        run: |
+          # Use /build for standard jobs, or /buildWithParameters for parameterized jobs
+          curl -X POST "${{ secrets.JENKINS_URL }}/job//sandbox/job/kb-test/buildWithParameters" \
+            --user "${{ secrets.JENKINS_USER }}:${{ secrets.JENKINS_TOKEN }}" \
+            --data-urlencode "BRANCH=${{ github.ref_name }}" \
+            --fail
