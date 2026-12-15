@@ -59,7 +59,9 @@ jobs:
       - name: Upload Files to S3 via AWS CLI
         if: always()
         run: |
+          declare -i RUN_ATTEMPT
           export RUN_ATTEMPT=$(aws s3 ls --no-sign-request s3://noaa-epic-prod-jenkins-artifacts/jobs/ufs-weather-model/nightly_draft/ | awk '/PRE/ {print $2}' |  sed 's:/$::' | sort -V | tail -n 1)
+          export RUN_ATTEMPT=$RUN_ATTEMPT+1
           export GITHUB_REPO_NAME=${{ github.event.repository.name }}     
           aws s3 cp ${GITHUB_WORKSPACE}/ s3://noaa-epic-prod-jenkins-artifacts/jobs/$GITHUB_REPO_NAME/nightly_draft/$RUN_ATTEMPT --recursive --exclude "*" --include "*.tgz" --include "*.txt"  --include "*.json"  --include "*.csv"
          
