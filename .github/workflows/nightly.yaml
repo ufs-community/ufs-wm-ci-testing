@@ -64,7 +64,7 @@ jobs:
           aws s3 cp ${GITHUB_WORKSPACE}/ s3://noaa-epic-prod-jenkins-artifacts/jobs/$GITHUB_REPO_NAME/nightly_draft/$RUN_ATTEMPT --recursive --exclude "*" --include "*.tgz" --include "*.txt"  --include "*.json"  --include "*.csv"
          
       - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v5
         with:
           role-to-assume: arn:aws:iam::211527314271:role/github-actions-s3 
           aws-region: us-east-1
