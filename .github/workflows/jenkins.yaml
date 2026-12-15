@@ -10,7 +10,10 @@ jobs:
       - name: Call Jenkins API
         run: |
           # Use /build for standard jobs, or /buildWithParameters for parameterized jobs
-          curl -X POST "${{ secrets.JENKINS_URL }}/job/sandbox/job/kb-test/build" \
+          curl -X POST "${{ secrets.JENKINS_URL }}/job/sandbox/job/kb-test/buildWithParameters" \
             --user "${{ secrets.JENKINS_USER }}:${{ secrets.JENKINS_TOKEN }}" \
-            --data-urlencode "BRANCH=${{ github.ref_name }}" \
+            --data "NODE_CHOICE=all" \
+            --data "COMPILER_CHOICE=intel" \
+            --data "CI_JOB_NAME=ufs-weather-model/nightly" \
+            --data "CI_BUILD_NUMBER=develop/67" \
             --fail
