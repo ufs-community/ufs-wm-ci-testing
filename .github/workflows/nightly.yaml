@@ -60,21 +60,12 @@ jobs:
         if: always()
         run: |
           declare -i RUN_ATTEMPT
-          export RUN_ATTEMPT=$(aws s3 ls --no-sign-request s3://noaa-epic-prod-jenkins-artifacts/jobs/ufs-weather-model/nightly_draft/ | awk '/PRE/ {print $2}' |  sed 's:/$::' | sort -V | tail -n 1)
+          export RUN_ATTEMPT=$(aws s3 ls --no-sign-request s3://noaa-epic-prod-jenkins-artifacts/jobs/$GITHUB_REPO_NAME/nightly_draft/ | awk '/PRE/ {print $2}' |  sed 's:/$::' | sort -V | tail -n 1)
           export RUN_ATTEMPT=$RUN_ATTEMPT+1
           export GITHUB_REPO_NAME=${{ github.event.repository.name }}     
-          aws s3 cp ${GITHUB_WORKSPACE}/ s3://noaa-epic-prod-jenkins-artifacts/jobs/$GITHUB_REPO_NAME/nightly_draft/$RUN_ATTEMPT --recursive --exclude "*" --include "*.tgz" --include "*.txt"  --include "*.json"  --include "*.csv"
+          aws s3 cp ${GITHUB_WORKSPACE}/ s3://noaa-epic-prod-jenkins-artifacts/jobs/$GITHUB_REPO_NAME/nightly_draft/$RUN_ATTEMPT --exclude "*" --include "*.tgz" --include "*.txt"  --include "*.json"  --include "*.csv"
          
-      - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: arn:aws:iam::211527314271:role/github-actions-s3 
-          aws-region: us-east-1
-
-      - name: Upload Files to S3 via AWS CLI
-        run: |
-          aws s3 cp ${GITHUB_WORKSPACE}/tests/logs/RegressionTests_${{ matrix.runner }}.log s3://noaa-epic-prod-jenkins-artifacts/kb-test/
-          
+    
       - name: Send Slack Notification
         if: always() 
         uses: slackapi/slack-github-action@v2.0.0
