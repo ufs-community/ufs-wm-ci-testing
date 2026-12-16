@@ -94,7 +94,7 @@ jobs:
         if: always()
         run: |
           export GITHUB_REPO_NAME=${{ github.event.repository.name }}     
-          aws s3 cp ${GITHUB_WORKSPACE}/ s3://noaa-epic-prod-jenkins-artifacts/jobs/ufs-weather-model/nightly_draft/$BUILD_NUMBER --recursive --exclude "*/*" --include "*.tgz" --include "*.txt"  --include "*.json"  --include "*.csv"
+          aws s3 cp ${GITHUB_WORKSPACE}/ s3://noaa-epic-prod-jenkins-artifacts/jobs/ufs-weather-model/nightly_draft/$BUILD_NUMBER --recursive --exclude "*" --include "*.tgz" --include "*.txt"  --include "*.json"  --include "*.csv" --exclude "*/*"
          
     
       - name: Send Slack Notification
