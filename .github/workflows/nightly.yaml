@@ -10,8 +10,24 @@ on:
   workflow_dispatch:
 
 jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      build_number: ${{ steps.calc.outputs.build_number }}
+      
+    steps:
+      - name: Calculate Build Number
+        id: calc
+        run: |
+          # Calculate the latest build number
+          declare -i BUILD_NUM
+          export BUILD_NUM=$(aws s3 ls --no-sign-request s3://noaa-epic-prod-jenkins-artifacts/jobs/ufs-weather-model/nightly_draft/ | awk '/PRE/ {print $2}' |  sed 's:/$::' | sort -V | tail -n 1)
+          export BUILD_NUM=$BUILD_NUM+1
+          echo "build_number=$BUILD_NUM" >> "$GITHUB_OUTPUT"
+          
   run-on-runners:
     name: Execute on Selected Runner
+    needs: prepare
     strategy:
       fail-fast: false
       matrix:
@@ -19,6 +35,9 @@ jobs:
     
     # self-hosted is required, followed by the specific runner label from the matrix
     runs-on: [self-hosted, "${{ matrix.runner }}"]
+    env:
+      # Accessible in all steps as an environment variable
+      BUILD_NUMBER: ${{ needs.prepare.outputs.build_number }}
     permissions:
       id-token: write
       contents: read 
@@ -74,12 +93,8 @@ jobs:
       - name: Upload Files to S3 via AWS CLI
         if: always()
         run: |
-          declare -i RUN_ATTEMPT
-          export RUN_ATTEMPT=$(aws s3 ls --no-sign-request s3://noaa-epic-prod-jenkins-artifacts/jobs/ufs-weather-model/nightly_draft/ | awk '/PRE/ {print $2}' |  sed 's:/$::' | sort -V | tail -n 1)
-          export RUN_ATTEMPT=$RUN_ATTEMPT+1
-          echo $RUN_ATTEMPT
           export GITHUB_REPO_NAME=${{ github.event.repository.name }}     
-          aws s3 cp ${GITHUB_WORKSPACE}/ s3://noaa-epic-prod-jenkins-artifacts/jobs/ufs-weather-model/nightly_draft/$RUN_ATTEMPT --recursive --exclude "*/*" --include "*.tgz" --include "*.txt"  --include "*.json"  --include "*.csv"
+          aws s3 cp ${GITHUB_WORKSPACE}/ s3://noaa-epic-prod-jenkins-artifacts/jobs/ufs-weather-model/nightly_draft/$BUILD_NUMBER --recursive --exclude "*/*" --include "*.tgz" --include "*.txt"  --include "*.json"  --include "*.csv"
          
     
       - name: Send Slack Notification
