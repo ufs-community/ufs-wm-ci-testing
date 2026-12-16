@@ -48,7 +48,22 @@ jobs:
           export WM_OPERATIONAL_TESTS=control_c48
           CREATE_BASELINE=false .cicd/scripts/wm_test.sh 
 
-     
+      - name: Test on ${{ matrix.runner }}  
+        run: |
+         export STAGE_NAME="Test on ${{ matrix.runner }}"
+         .cicd/scripts/disk_usage.sh
+         
+      - name: UFS Weather Model Post Test Results 
+        run: |
+          export RUNNER_NAME=${{ matrix.runner }}
+          export NODE_NAME="${RUNNER_NAME^}"
+          export UFS_PLATFORM="${RUNNER_NAME}"
+          export UFS_COMPILER="oneapi" 
+          export GIT_URL="ufs-wm-ci-testing"
+          [[ -d tests/logs ]] && cd tests/logs && tar --create --gzip --verbose --dereference --file ../../wm_test_logs-${UFS_PLATFORM}-${UFS_COMPILER}.tgz log_${UFS_PLATFORM}/* RegressionTests_${UFS_PLATFORM}.log || cat /dev/null > ../../wm_test_logs-${UFS_PLATFORM}-${UFS_COMPILER}.tgz
+          cd ${GITHUB_WORKSPACE}
+          .cicd/scripts/post_test_results.sh $UFS_PLATFORM RT 
+
       - name: Configure AWS Credentials
         if: always()
         uses: aws-actions/configure-aws-credentials@v4
