@@ -50,10 +50,12 @@ jobs:
 
       - name: UFS Weather Model Initialize
         run: |
-          echo "Building on runner: ${{ matrix.runner }}"
+          echo "Initializing on runner: ${{ matrix.runner }}"
+          export STAGE_NAME="Init on ${{ matrix.runner }}"
           export NODE_NAME=${{ matrix.runner }}
           export UFS_COMPILER=oneapi
           .cicd/scripts/wm_init.sh 
+          .cicd/scripts/disk_usage.sh
         
       - name: UFS Weather Model build 
         run: |
