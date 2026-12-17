@@ -47,6 +47,13 @@ jobs:
         uses: actions/checkout@v7
         with:
          submodules: recursive
+
+      - name: UFS Weather Model Initialize
+        run: |
+          echo "Building on runner: ${{ matrix.runner }}"
+          export NODE_NAME=${{ matrix.runner }}
+          export UFS_COMPILER=oneapi
+          .cicd/scripts/wm_init.sh 
         
       - name: UFS Weather Model build 
         run: |
